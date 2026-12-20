@@ -16,7 +16,7 @@ create table if not exists public.pantry_state (
 insert into public.pantry_state (id) values (1) on conflict (id) do nothing;
 alter table public.household_members enable row level security;
 alter table public.pantry_state enable row level security;
-revoke all on public.household_members,public.pantry_state from anon,authenticated;
+revoke all on public.household_members,public.pantry_state from public,anon,authenticated;
 grant select on public.household_members,public.pantry_state to authenticated;
 grant update (payload,revision) on public.pantry_state to authenticated;
 drop policy if exists "own membership" on public.household_members;
@@ -32,6 +32,7 @@ begin
 end; $$;
 drop trigger if exists pantry_revision_guard on public.pantry_state;
 create trigger pantry_revision_guard before update on public.pantry_state for each row execute function public.pantry_revision_guard();
+revoke execute on function public.pantry_revision_guard() from public,anon,authenticated;
 commit;
 -- AFTER creating two accounts in Authentication > Users, run separately with their actual UUIDs:
 -- insert into public.household_members(user_id,role) values
