@@ -18,3 +18,17 @@
 .live-result .result-top{font-weight:700;font-size:14px;min-height:20px;align-items:center}
 
 #visionDiagnostic{margin:0;font-size:12px;overflow-wrap:anywhere} #stationStatus{margin:4px 0;font-size:12px} .panel label small{font-weight:600}
+
+/* V005 clean station. No diagnostics or redundant controls on the camera screen. */
+.clean-scan{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.clean-scan .camera{width:100%;aspect-ratio:4/3;max-height:43dvh;min-height:180px}
+.clean-result{background:var(--paper);border:1px solid var(--border);border-radius:14px;min-height:58px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px}
+.clean-result strong{overflow-wrap:anywhere;line-height:1.2}
+.scan-score{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--green2);font-weight:750}
+.clean-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.clean-actions button{min-height:50px;padding:10px 6px;font-size:14px;white-space:normal}
+.clean-operations{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.clean-operations button:disabled{opacity:.42}
+#keywords{display:block;width:100%;min-height:70px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;margin-top:6px;resize:vertical;box-sizing:border-box}
+#labelOCR{overflow-wrap:anywhere}
+@media(max-height:700px){.clean-scan .camera{max-height:34dvh;min-height:140px}}
