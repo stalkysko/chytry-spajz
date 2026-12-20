@@ -13,3 +13,6 @@
 .form-grid label,.form-grid input,.form-grid select{min-width:0;max-width:100%}
 .dialog-error{padding:8px 18px;margin:0;background:#f0f3e8;font-size:13px;overflow-wrap:anywhere}
 .camera-controls button[aria-pressed=true]{border-color:#376252}
+
+.live-result{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--paper)}
+.live-result .result-top{font-weight:700;font-size:14px;min-height:20px;align-items:center}
