@@ -1,0 +1,3 @@
+Tesseract.js 7.0.0, Tesseract.js-core 7.0.0 (Apache-2.0).
+Czech language data: https://github.com/tesseract-ocr/tessdata_fast/blob/main/ces.traineddata (Apache-2.0).
+Recognition is performed on this device. No recognition API or external image transfer.
