@@ -16,3 +16,5 @@
 
 .live-result{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--paper)}
 .live-result .result-top{font-weight:700;font-size:14px;min-height:20px;align-items:center}
+
+#visionDiagnostic{margin:0;font-size:12px;overflow-wrap:anywhere} #stationStatus{margin:4px 0;font-size:12px} .panel label small{font-weight:600}
