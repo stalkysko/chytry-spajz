@@ -1,4 +1,4 @@
-# Chytrý špajz V006
+# Chytrý špajz V006.1
 
 ## Každodenní provoz
 

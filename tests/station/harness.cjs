@@ -73,7 +73,7 @@ function makeDocument(index){
     getElementById(id){return ids.get(id)||null},createElement(tag){return tag==='canvas'?createCanvas(300,150):makeNode([tag,{},'',[]])}
   });
 }
-async function boot(src,kv=new Map(),remote=null){
+async function boot(src,kv=new Map(),remote=null,hash=''){
   const document=makeDocument(path.join(src,'index.html')), tracks=[], locks=[];
   const now=Date.now(), clock={ms:now};
   const videos=document.querySelectorAll('video');
@@ -90,7 +90,7 @@ async function boot(src,kv=new Map(),remote=null){
   };
   const timeouts=[];
   const world=emitter({
-    document,navigator,location:new URL("https://example.test/spajz/"),history:{replaceState(){}},isSecureContext:true,
+    document,navigator,location:new URL("https://example.test/spajz/"+hash),history:{replaceState(){}},isSecureContext:true,
     indexedDB:makeIndexedDB(kv),fetch:remote||(()=>{throw Error('Network disabled for tests')}),
     Date:class extends Date{constructor(...a){super(...(a.length?a:[clock.ms]))}static now(){return clock.ms}},
     crypto:require('node:crypto').webcrypto,Image,Blob,URL,URLSearchParams,atob,btoa,Response,Request,TextEncoder,TextDecoder,AbortController,console,structuredClone,performance:{now:()=>clock.ms-now},

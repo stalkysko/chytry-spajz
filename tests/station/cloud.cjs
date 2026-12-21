@@ -53,7 +53,12 @@ async function main(){
   assert.equal(row.payload.products[0]?.name,'Protlak',a.$('cloudStatus').textContent);
   assert.equal(a.run('state.dirty'),false,a.$('cloudStatus').textContent);
   assert(!JSON.stringify(row.payload).includes('data:image/'),'photo data not in public inventory');
-  const b=await boot(src,new Map(),request);
+  const b=await boot(src,new Map(),request,'#nahled');
+  assert.equal(b.run('page'),'settings');
+  assert.equal(b.tracks.length,0);
+  assert.equal(b.locks.length,0);
+  assert(b.run('familyLogin()'));
+  assert(!b.run('canEdit()'));
   await signIn(b,'viewer');
   await b.act('button[data-nav=stock]');
   assert(b.$('stockList').innerHTML.includes('Protlak'),b.$('stockList').innerHTML);
