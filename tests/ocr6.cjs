@@ -1,0 +1,60 @@
+'use strict';
+const assert=require('node:assert/strict');
+const o=require('../ocr-v006.js');
+const jar={name:'Sušená rajčata v oleji',keywords:'Baresa, pomodori secchi'};
+const tin={name:'Rajčatový protlak',keywords:'Baresa dvojitý'};
+const other={name:'Celá loupaná rajčata',keywords:'POMODORI'};
+const library=[jar,tin,other], match=t=>o.matchText(t,library)?.product;
+assert.equal(match('RAJČATOVÝ, PROTLAK 140 g'),tin);
+assert.equal(match('RAJCATOVY PROTL4K'),tin);
+assert.equal(match('Rajčata'),undefined);
+assert.equal(match('Protlak'),tin);
+assert.equal(match('PROTLA'),tin);
+assert.equal(match('rotlak'),tin);
+assert.equal(match('SECCHI  '),jar);
+assert.equal(match('susenA'),jar);
+assert.equal(match('CELÁ LOUPANÁ'),other);
+assert.equal(match('složení voda sůl hmotnost 120g výživové hodnoty'),undefined);
+assert.equal(match('pomodori'),undefined);
+assert.equal(match('Baresa'),undefined);
+assert.equal(match('secchi PROTLAK'),undefined);
+assert.equal(match('13.09.26 BBBBBBBBB sklo produkt'),undefined);
+assert.equal(match('PROT'),undefined);
+assert.equal(o.matchText('PROTLAK',[tin,{...tin,name:'Protlak'}]),null);
+assert.equal(o.matchText('PROTLA',[tin,{name:'Protlaky'}]),null);
+assert.equal(o.matchText('Baresa rajčata',[jar,other,{name:'Baresa fazole'}]),null);
+assert.equal(o.reliable({text:'kraviny',confidence:22,trustedText:''}),false);
+assert.equal(o.acceptedText({text:'nesmysly',confidence:22,trustedText:'PROTLAK'}),'PROTLAK');
+assert.equal(o.acceptedText({text:'PROTLAK',confidence:94,wordCount:1,trustedText:''}),'');
+assert.equal(o.reliable({text:'PROTLAK',confidence:92}),true);
+let drawArgs;
+global.document={createElement:()=>({getContext:()=>({drawImage:(...args)=>{drawArgs=args;}})})};
+const c=o.crop({videoWidth:1080,videoHeight:1920},{clientWidth:360,clientHeight:270});
+assert.equal(c.width,756);assert.equal(c.height,616);
+assert(Math.abs(drawArgs[1]-162)<.01&&Math.abs(drawArgs[2]-652.2)<.01);
+assert.throws(()=>o.crop({videoWidth:0,videoHeight:0},{clientWidth:360,clientHeight:270}));
+global.location={href:'https://example.test/spajz/'};
+let created=0,recognitions=0;
+global.Tesseract={createWorker:async(lang,mode,paths)=>{
+  assert.equal(lang,'ces');
+  assert.equal(paths.workerPath,'https://example.test/spajz/ocr/worker.min.js');
+  assert.equal(paths.langPath,'https://example.test/spajz/ocr');
+  created++;
+  return {setParameters:async()=>{},recognize:async()=>{
+    recognitions++;
+    return {data:{confidence:35,text:'PROTLAK SUŠENÁ nesmysl',blocks:[{paragraphs:[{lines:[{words:[
+      {text:'PROTLAK',confidence:93},{text:'SUŠENÁ',confidence:15},{text:'nesmysl',confidence:57}
+    ]}]}]}]}};
+  }};
+}};
+(async()=>{
+  await Promise.all([o.prepare(),o.prepare()]);
+  const first=o.recognize(c);
+  await assert.rejects(o.recognize(c),/právě/);
+  const r=await first;
+  assert.equal(o.acceptedText(r),'PROTLAK');
+  assert.equal(match(o.acceptedText(r)),tin);
+  await o.recognize(c);
+  assert.equal(created,1);assert.equal(recognitions,2);
+  console.log('PASS OCR6 – partial Czech labels, shared names, noise, confidence, preview crop, local worker reuse (mock).');
+})().catch(err=>{console.error(err);process.exitCode=1;});

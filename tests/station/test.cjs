@@ -1,0 +1,81 @@
+const {boot,paint,assert}=require('./harness.cjs');
+const src=process.argv[2]||'.';
+async function learn(h,kind,label,code=''){
+  const {act,$,run}=h;
+  await act('addProduct');
+  assert($('editor').open,'open product');
+  $('name').value=label;
+  $('barcode').value=code;
+  await act('editorCameraToggle');
+  assert(run('cameraReady'),$('editorCameraMessage').textContent);
+  for(const d of [0,7,-8]){
+    paint($('editorVideo'),kind,d);
+    await act('captureRef');
+  }
+  assert.equal(run('draft.refs.length'),3,$('editorError').textContent);
+  await act('productForm','submit');
+  assert(!$('editor').open,$('editorError').textContent);
+  assert(h.kv.get('state').products.some(p=>p.name===label&&p.refs.length===3),'refs persisted');
+}
+async function main(){
+  const h=await boot(src),{run,$,act,tick,flush}=h;
+  const report=()=>console.log(run('({page,qty:state.products[0]?.qty,selection:selection?.id,locked,cameraReady})'),$('detectStatus')?.textContent,$('visionDiagnostic')?.textContent,$('toast')?.textContent);
+  const target='Rajčatový protlak';
+  const op=m=>'button[data-mode='+m+']';
+  const nav=s=>'button[data-nav='+s+']';
+  const saved=()=>h.kv.get('state').products[0].qty;
+  assert.equal(run('page'),'scan');
+  assert(run('cameraReady'),$('cameraMessage').textContent);
+  assert.equal(run('facing'),'user');
+  assert(h.locks.some(l=>!l.released));
+  await act('cameraSwitch');
+  assert.equal(run('facing'),'environment');
+  assert.equal(h.tracks[0].readyState,'ended');
+  await act('cameraSwitch');
+  assert.equal(run('facing'),'user');
+  await act(nav('library'));
+  assert(h.tracks.every(t=>t.readyState==='ended'));
+  assert(h.locks.filter(l=>!l.released).length<=1,'no wake lock leak');
+  console.log('PASS camera start, front/back switch, wake lock, teardown');
+  await learn(h,'tomato',target,'20199876');
+  await learn(h,'fish','Tuňák');
+  console.log('PASS product create, photo capture, local persistence');
+  await act(nav('scan'));
+  paint($('video'));
+  await tick(2);
+  const v5=$(op('add')).disabled;
+  const scan=async(m)=>{
+    paint($('video'));
+    await tick(3);
+    if(v5)await act('newScan');else await act(op(m));
+    assert(run('cameraReady'));
+    paint($('video'),'tomato',3);
+    await tick(5);
+    if(process.env.DEBUG)report();
+    if(v5)await act(op(m));
+  };
+  await scan('add');
+  assert.equal(saved(),1, 'add: '+$('detectStatus').textContent+' '+$('visionDiagnostic')?.textContent+' '+$('toast')?.textContent);
+  await tick(7);
+  assert.equal(saved(),1,'no duplicate for repeated frames');
+  await scan('remove');
+  assert.equal(saved(),0,'remove');
+  await scan('set');
+  assert($('quantityDialog').open,'quantity prompt');
+  $('quantityValue').value='5';
+  await act('quantityForm','submit');
+  assert.equal(saved(),5,'update');
+  console.log('PASS synthetic visual recognition, add once, remove, update quantity');
+  await act(nav('stock'));
+  assert($('stockList').innerHTML.includes(target));
+  await act('undo');
+  assert.equal(saved(),0,'undo update');
+  const next=await boot(src,h.kv);
+  assert.equal(next.run('state.products[0].name'),target);
+  assert.equal(next.run('state.products[0].refs.length'),3);
+  assert.equal(next.run('state.products[0].qty'),0);
+  assert.equal(next.run('state.history.length'),4);
+  console.log('PASS stock, undo and reload of saved inventory, history and references');
+}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={learn};
