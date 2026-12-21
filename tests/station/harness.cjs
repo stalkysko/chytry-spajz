@@ -32,7 +32,7 @@ function makeDocument(index){
   const ids=new Map(), all=[];
   function makeNode([tag,attrs,text,children],parent){
     const classes=new Set((attrs.class||'').split(/\s+/).filter(Boolean));
-    const obj=tag==='video'?createCanvas(640,480):{};
+    const obj=tag==='video'||tag==='canvas'?createCanvas(640,480):{};
     emitter(obj);
     Object.assign(obj,{
       tagName:tag.toUpperCase(),parentElement:parent,id:attrs.id||'',dataset:{},checked:'checked'in attrs,disabled:'disabled'in attrs,open:false,hidden:'hidden'in attrs,

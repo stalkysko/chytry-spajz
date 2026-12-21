@@ -1,0 +1,21 @@
+const {boot,paint,assert}=require('./harness.cjs');
+(async()=>{
+ const h=await boot(process.argv[2]||'.'),{$,act,run,flush,tracks}=h;
+ await act('button[data-nav=settings]');
+ await act('photoToggle');
+ assert(run('cameraReady && activeVideo === $("photoVideo")'));
+ paint($('photoVideo'),'tomato');
+ await flush(600);await run('photoTick()');
+ assert(!$('photoCanvas').classList.contains('hidden'));
+ assert($('photoMetrics').textContent.includes('Jas'));
+ const get=()=>$('photoCanvas').getContext('2d').getImageData(0,0,$('photoCanvas').width,$('photoCanvas').height).data;
+ $('photoView').value='manual';await act('photoView','change');
+ $('brightness').value='-40';await act('brightness','input');await flush(600);await run('photoTick()');const dark=get().slice();
+ $('brightness').value='40';await act('brightness','input');await flush(600);await run('photoTick()');const light=get();
+ assert(light.reduce((s,v,i)=>s+(i%4!==3?v:0),0)>dark.reduce((s,v,i)=>s+(i%4!==3?v:0),0));
+ assert.equal(run('state.history.length'),0,'lab must never write stock');
+ await act('photoSwitch');assert.equal(run('facing'),'environment');
+ await act('button[data-nav=scan]');await flush(250);assert.equal(run('photoWanted'),false);
+ assert(run('activeVideo === $("video")'),'return to station');assert.equal(tracks.filter(t=>t.readyState!=='ended').length,1);
+ console.log('PASS photo preview, manual adjustment, camera switch, no inventory mutation, station recovery');
+})().catch(err=>{console.error(err);process.exitCode=1;});

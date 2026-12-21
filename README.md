@@ -61,3 +61,7 @@ for f in tests/station/{test,codes,cloud,recovery,guard,offline}.cjs; do node "$
 ```
 
 Simulace využívají generované obaly a náhrady rozhraní kamery, prohlížeče, OCR a sítě. Nevypovídají o přesnosti na konkrétním telefonu. Pro skutečný test použij dvě podobné potraviny, jednu neznámou, prázdné pozadí a dvě vzdálenosti. Zkus také odpojení internetu a porovnej stav s rodinným náhledem po připojení.
+
+## V007 – automatická fotometrie
+
+Ve stanici otevři Nastavení → Fotometrie a rozpoznávání → Zapnout živý náhled. Náhled lze přepnout na původní snímek, ruční úpravy nebo zvolený automatický profil. Při slabém výsledku systém střídá sedm profilů jasu/kontrastu, včetně robustního roztažení dynamického rozsahu a lokálního kontrastu. Kompaktní přesvětlené oblasti se při porovnání etiket hodnotí jako chybějící informace; samotná maskovaná shoda nesmí automaticky zapisovat zásobu. Hardwarová kompenzace expozice se využívá pouze pokud ji konkrétní prohlížeč/kamera skutečně zpřístupní. Vše běží lokálně. Nezvyšuje se počet snímků ukládaných do cloudu. Test `node tests/photo7.cjs` prověřuje osvětlení, odlesky a záměnu podobného potisku na syntetických etiketách; nejde o měření na fyzickém iPhonu.
