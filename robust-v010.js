@@ -39,7 +39,8 @@ function compare(a,b){
  const coverage=good.reduce((s,p)=>s+p.n,0)/(16*36),structure=avg('corr'),color=avg('color');
  // Three isolated patches or a single line of text are useful suggestions,
  // not yet evidence for a high-confidence recognition.
- const score=clamp(avg('score')*.84+Math.min(1,good.length/9)*.10+Math.min(1,(spanX+spanY)/4)*.06);
+ const agreement=good.length/parts.length;
+ const score=clamp(avg('score')*.60+agreement*.30+Math.min(1,good.length/9)*.05+Math.min(1,(spanX+spanY)/4)*.05);
  if(score>best.score)best={score,patches:good.length,coverage,structure,color,spanX,spanY};
  }
  return best;

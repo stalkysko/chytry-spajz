@@ -25,3 +25,14 @@ const duplicate=R.match({r:image(1,'glare'),box:null},[catalog[0],{...catalog[0]
 const glare=R.match({r:image(1,'glare'),box:null},catalog,{margin:6},.8);
 const t=performance.now();for(let i=0;i<20;i++)R.match({r:image(1,'glare'),box:null},catalog,{margin:6},.8);console.log('4 refs, average ms',((performance.now()-t)/20).toFixed(2));
 console.log('PASS illumination, clipped glare, unknown and duplicate rejection');
+// Similar packaging: same graphics in 3/4 of the frame, distinct label.
+function shared(seed,mode='normal'){
+ const a=image(1,mode),b=image(seed,mode);
+ for(let y=37;y<79;y++)for(let x=0;x<a.w;x++){const i=(y*a.w+x)*4;a.data.set(b.data.slice(i,i+4),i);}
+ return a;
+}
+const siblings=[5,6,7].map(id=>({id,refs:[{wide:{r:shared(id)}}]}));
+for(const mode of ['shadow','glare','bright']){
+ const h=R.match({r:shared(5,mode)},siblings,{margin:6},.8);
+ console.log('shared layout',mode,h.match?.id,h.margin.toFixed(3));assert.equal(h.match?.id,5);
+}
