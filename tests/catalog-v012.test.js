@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const C=require('../catalog-v012.js'),S=require('../store-v012.js');
+const code='3017620422003';
+assert.equal(C.valid(code),true);assert.equal(C.valid('3017620422004'),false);
+const d=C.parse({product_name_cs:'Hladká mouka',brands:'Test',quantity:'1 kg',categories_tags:['en:wheat-flours'],image_front_url:'https://images.openfoodfacts.org/a.jpg',nutriments:{'energy-kcal_100g':350}},code);
+assert.equal(d.name,'Hladká mouka');assert.deepEqual(d.size,{amount:1000,unit:'g'});assert.equal(d.category,'Pečení');
+assert.equal(C.parse({product_name:'X',quantity:'2 x 100 g'},code).size,null);
+assert.deepEqual(C.convert(1000,'g','kg'),{amount:1,unit:'kg'});assert.equal(C.convert(1000,'g','ml'),null);
+assert.equal(C.safeImage('https://evil.example/a.jpg'),'');
+const p={id:'a',name:'Hladká mouka',type:'pack',qty:0,unit:'g',step:500,packSizes:{[code]:{amount:1000,unit:'g'}},catalog:{[code]:d},barcodes:[code],refs:[],calibration:{}};
+assert.equal(C.amountFor(p,code),1000);assert.equal(C.amountFor(p,'123'),500);
+assert.deepEqual(C.suggest([p],{name:'Pšeničná hladká mouka extra'}),[p]);
+const state=S.blank();state.products.push(p);const snap=S.snapshot(state);assert.equal(snap.products[0].catalog[code].name,'Hladká mouka');assert.equal(snap.products[0].packSizes[code].amount,1000);S.change(state,p.id,'add',C.amountFor(p,code));assert.equal(p.qty,1000);
+let calls=0;global.fetch=async()=>{calls++;return {ok:true,status:200,json:async()=>({status:1,product:{code,product_name:'Mouka',quantity:'500 g'}})}};
+(async()=>{const r=await Promise.all([C.lookup(code),C.lookup(code)]);assert.equal(calls,1);assert.equal(r[0].size.amount,500);await C.lookup(code);assert.equal(calls,1);console.log('PASS catalog parsing, size conversion, checksum, suggestions, source metadata, cache & inventory');})().catch(e=>{console.error(e);process.exitCode=1;});
