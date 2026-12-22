@@ -1,4 +1,4 @@
-# Chytrý špajz V006.1
+# Chytrý špajz V009
 
 ## Každodenní provoz
 
@@ -6,7 +6,7 @@ V Knihovně vytvoř kartu produktu. Pro snadné skenování přidej EAN a 3 až 
 
 - **Přidat** nebo **Odebrat** vyber před pohybem výrobku. Ukaž obal v rámečku nebo celý čárový kód. Každé klepnutí dovolí jednu změnu. Fajfka, název a nový stav potvrzují uložení v telefonu.
 - **Skenovat** zkouší rozpoznávání bez zápisu a ruší čekající volbu. Ta jinak vyprší po 18 sekundách. Při výměně kamery nebo přerušení skenu zvol akci znovu.
-- **Aktualizovat** otevře u balení počet všech kusů. U jedné průhledné nádoby nastav kapacitu a vyfoť prázdnou i plnou nádobu ve stejné poloze. Přidání i aktualizace nastaví stav podle dvou kvalitních a blízkých odhadů hladiny. Jinak uprav hodnotu v dialogu. Odebrat u jedné nádoby nastaví nulu.
+- **Aktualizovat** otevře u balení počet všech kusů. U jedné průhledné nádoby nastav kapacitu a vyfoť prázdnou i plnou nádobu ve stejné poloze. Při rozpoznání nádoby vyber její obsah, vyfoť ji a potvrď aktuální množství. To platí i při odebrání; nulu zvol jen při prázdné nebo celé odebrané nádobě.
 - Chybu oprav přes **Nastavení → Vrátit poslední změnu zásoby**, případně přes **Zásoby → Upravit**.
 - Na stanici nech v popředí obrazovku Kamera. Stanice žádá systém o udržení displeje a obnovuje přerušenou kameru. iOS může při uzamčení nebo odchodu do pozadí provoz přerušit.
 
@@ -16,7 +16,7 @@ Snímky se zpracovávají v telefonu. Porovnává se potisk, tvar a barva s ulo�
 
 Správce v režimu stanice synchronizuje karty, množství, expirace, nákup, posledních 1000 změn a soukromě také reference a kalibrace. Živé video, prázdné pozadí a nastavení daného telefonu zůstávají na zařízení. Při prvním spuštění po aktualizaci otevři původní instalaci s fotkami. V Nastavení zkontroluj počet zálohovaných referencí. Před vymazáním dat prohlížeče je vhodné exportovat i JSON.
 
-Rodinný účet viewer vidí zásoby, nákup a historii. Nepotřebuje kameru. Odkaz s koncovkou `#nahled` otevře na nepřihlášeném telefonu přihlašovací formulář. Aplikace kontroluje revizi v popředí po 7 sekundách a při návratu. Offline uvidíš poslední dostupná data. Při konfliktu obou verzí nejprve exportuj místní zálohu. Ruční výběr jedné verze může zahodit úpravy z druhé.
+Rodinný účet viewer vidí zásoby, nákup, historii a knihovnu referenčních fotek včetně kalibrace. Změny nemůže ukládat. Nepotřebuje kameru. Odkaz s koncovkou `#nahled` otevře na nepřihlášeném telefonu přihlašovací formulář. Aplikace kontroluje revizi v popředí po 7 sekundách a při návratu. Offline uvidíš poslední dostupná data. Při konfliktu obou verzí nejprve exportuj místní zálohu. Ruční výběr jedné verze může zahodit úpravy z druhé.
 
 ## Samostatné nasazení
 
@@ -37,7 +37,7 @@ Rozbal ZIP. Spusť `START_LOCAL_WINDOWS.bat` (potřebuje nainstalovaný Python 3
 Pro běžnou lokální kameru není tato část nutná. Pro vzdálený náhled ano. Založení projektu a uživatelů musí provést vlastník účtu (nejsou součástí tohoto ZIPu). Cena 0 Kč při splnění limitů Free, jejichž podmínky se mohou měnit. Neaktivní Free projekt může být pozastaven; synchronizace potom počká.
 
 1. Otevři https://supabase.com/dashboard, přihlas se a vytvoř nový projekt `chytry-spajz` v evropském regionu a na Free plánu. Heslo databáze neposílej a nevkládej do aplikace.
-2. V SQL Editor vytvoř New query, vlož celý obsah `docs/supabase.sql` a potom jednorázově `supabase/pantry-v006.sql`. Pro již migrovanou domácnost tento krok přeskoč.
+2. V SQL Editor vytvoř New query, vlož celý obsah `docs/supabase.sql` a potom jednorázově `supabase/pantry-v006.sql` a `supabase/pantry-v009.sql`. Pro již migrovanou domácnost tento krok přeskoč.
 3. V Authentication → Users vytvoř dvě e-mailové identity s různými silnými hesly. Pro soukromou domácnost použij administrátorské vytvoření potvrzených účtů. Zakaž veřejné registrace, pokud je nechceš. Zuzce dej její vlastní přihlašovací údaje soukromě.
 4. Zkopíruj UUID obou uživatelů ze seznamu Authentication / Users. V SQL Editor spusť (nahraď obě UUID skutečnými hodnotami):
 
@@ -71,3 +71,8 @@ Ve stanici otevři Nastavení → Fotometrie a rozpoznávání → Zapnout živ�
 Stanice zpracovává celý snímek kamery, zachovává poměr stran fotografií, hledá objekt a porovnává charakteristické obrazové znaky. Původní výřez zůstává jako kompatibilní cesta pro starší reference. Obtížné nebo částečně zakryté obaly vyžadují potvrzení; známý EAN zůstává samostatný důkaz identity. Jedno stisknutí znamená nejvýše jeden zápis. Karta poslední změny přetrvá, zobrazuje stav před/po, rozdíl a stav synchronizace. Změny zásoby se zveřejní až po úspěšné lokální transakci.
 
 U průhledné nádoby nastav plnou kapacitu a vyfoť prázdný/plný stav. Volitelně přidej kalibraci 50 %. V kartě použij Změřit aktuální obsah, případně Použít naměřené množství a Uložit produkt. Na stanici Aktualizovat změří aktuální hladinu, nikoli jeden kus navíc. Stejné nádoby bez rozlišovací etikety je nutné potvrdit ručně. Optický odhad není váha. Staré kalibrace zůstávají kompatibilní; nové ukládají i obraz celého objektu, pokud byl v záběru.
+
+
+## V009 – stejné nádoby a rodinné reference
+
+Každý druh mouky, cukru apod. založ jako samostatnou kartu typu nádoba. Nádoba se poznává jako objekt, ale obsah vždy vybírá člověk. Stejné nádoby mohou vypadat identicky. Po výběru klepni Vyfotit a změřit; aplikace použije maximálně tři nové snímky a kalibraci vybrané karty. Nespolehlivé měření nevyplní automaticky. Potvrzením se zapíše skutečný zůstatek, nová reference se uloží společně se změnou, pokud je místo (max. 20; při zaplnění se obmění pouze dřívější snímek z tohoto nového režimu). Původní kalibrace se nemění. Rodinný náhled umí prohlížet fotky a kalibraci v Knihovně, cache je vázaná na verzi fotografií. Stanice kontroluje chybějící lokální fotky i při stejné revizi. Test: `node tests/v009.test.js` (simulace).

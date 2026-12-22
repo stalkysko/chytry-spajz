@@ -1,0 +1,55 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const run=(ctx,src)=>vm.runInContext(src,ctx);
+const makeEl=()=>({_value:'',get value(){return this._value},set value(x){this._value=String(x)},textContent:'',innerHTML:'',open:false,disabled:false,srcObject:null,style:{},dataset:{},classList:{toggle(){},add(){},remove(){}},setAttribute(){},removeAttribute(){},showModal(){this.open=true},close(){this.open=false},play(){return Promise.resolve()},pause(){},currentTime:0,readyState:2});
+const els=new Map();
+const el=id=>{if(!els.has(id))els.set(id,makeEl());return els.get(id);};
+const ctx=vm.createContext({console,window:{},document:{getElementById:el,querySelectorAll:()=>[],visibilityState:'visible',body:{classList:{toggle(){}}}},location:{hash:''},navigator:{onLine:true},URLSearchParams,URL,AbortController,structuredClone,crypto:require('node:crypto').webcrypto,Date,Map,Set,clearTimeout(){},setTimeout(fn,ms){if(ms===150){el('video').currentTime+=1;Promise.resolve().then(fn)}return 1},setInterval(){},CloudClient:class{get active(){return false}get writer(){return false}},Vision:{visionDefaults:{},reference:()=>({photo:'data:image/jpeg;base64,DA==',feature:{}}),frame:()=>({}),calibrationData:()=>[]},WideVision:{capture:()=>({}),fromCanvas:()=>({}),objectBox:()=>({clipped:false})},LevelVision:{measureFrame:()=>({fraction:.48,quality:.88,automatic:true}),aggregate:s=>({fraction:.48,quality:.88,stable:s.length>=2})},PantryCodes:{},Photometry:{},Intl});
+run(ctx,fs.readFileSync('store-v006.js','utf8'));ctx.Store=ctx.window.Store;ctx.Store.write=async()=>{};
+let src=fs.readFileSync('app-v009.js','utf8');src=src.slice(0,src.lastIndexOf('(async()=>{try{state=await Store.read'));run(ctx,src);
+run(ctx,`clearOCR=()=>{};clearPhotoCycle=()=>{};restoreExposure=()=>{};render=()=>{};renderReceipt=()=>{};modelProducts=()=>Promise.resolve([]);beep=()=>{};scheduleSync=()=>{};state.products=['Hladká mouka','Polohrubá mouka','Cukr'].map((name,i)=>({id:String(i),name,type:'container',qty:900,capacity:1000,unit:'g',step:1,minimum:100,refs:[],calibration:{empty:{},full:{}}}));cameraReady=true;activeVideo=$('video');stream={};armed='remove';`);
+(async()=>{
+ // A strong match is never allowed to identify the contents of an ordinary jar.
+ run(ctx,`confirmOnce(state.products[0],{fraction:.1,quality:1},true)`);
+ assert.equal(el('scanReview').open,true);assert.equal(el('reviewProduct').value,'');
+ assert.match(el('reviewProduct').innerHTML,/Cukr/);assert.match(el('reviewProduct').innerHTML,/Polohrubá mouka/);
+ assert.equal(run(ctx,'state.products[0].qty'),900);
+ el('reviewProduct').value='2';run(ctx,'updateReview()');
+ assert.equal(el('reviewSubmit').disabled,true);
+ await run(ctx,'captureReview()');
+ assert.equal(el('reviewAmount').value,'480');assert.equal(el('reviewSubmit').disabled,false);
+ await run(ctx,'submitReview({preventDefault(){}})');
+ assert.deepEqual(JSON.parse(run(ctx,'JSON.stringify(state.products.map(p=>p.qty))')),[900,900,480]);
+ assert.equal(run(ctx,'state.products[2].refs.length'),1);
+ assert.ok(run(ctx,'state.products[2].mediaVersion'));
+ assert.equal(run(ctx,'state.history.length'),1);
+ assert.equal(run(ctx,'state.history[0].mode'),'set');
+ assert.equal(el('scanReview').open,false);
+ console.log('PASS container choose content, capture, remaining amount on remove, reference + stock atomic');
+ run(ctx,`locked=false;armed='add';confirmOnce(state.products[1],null,false)`);
+ el('reviewProduct').value='1';run(ctx,'updateReview()');
+ el('reviewAmount').value='400';run(ctx,'refreshReview()');
+ ctx.Store.write=async()=>{throw Error('disk error')};
+ await run(ctx,'submitReview({preventDefault(){}})');
+ assert.equal(run(ctx,'state.products[1].qty'),900);assert.equal(run(ctx,'state.history.length'),1);
+ assert.equal(el('scanReview').open,true);assert.match(el('reviewPhotoInfo').textContent,/Uložení selhalo/);
+ console.log('PASS failed write preserves quantity');
+ // Verify same-revision local photo repair detector.
+ run(ctx,`state.products[0].mediaVersion='m1';state.mediaVerified={'0':{version:'m1',refs:1,cal:''}};state.products[0].calibration={};`);
+ assert.equal(run(ctx,`needsMedia({payload:{products:[{id:'0',mediaVersion:'m1'}]}})`),true);
+ console.log('PASS missing local photos detected even with equal revision/version');
+ // Viewer media is version-qualified, cached, reloaded and not writable.
+ const cloudCtx=vm.createContext({window:{},Store:{read:async()=>null,write:async()=>{}},console,URL,AbortController,Date,Map,Set});
+ run(cloudCtx,fs.readFileSync('cloud-v009.js','utf8'));
+ const Client=cloudCtx.window.CloudClient,c=new Client();
+ c.config={url:'https://test.supabase.co'};c.session={};c.role='viewer';c.cached={revision:1,payload:{products:[{id:'x',mediaVersion:'v1'}]}};
+ let reads=0;c.request=async()=>{reads++;return[{product_id:'x',version_id:c.cached.payload.products[0].mediaVersion,media:{refs:[{photo:'image'}],calibration:{}}}]};
+ await c.syncMedia(c.cached,()=>true);
+ assert.equal(c.cachedMedia(c.cached.payload.products[0]).refs.length,1);assert.equal(reads,1);
+ await c.syncMedia(c.cached,()=>true);assert.equal(reads,1);
+ c.cached={revision:2,payload:{products:[{id:'x',mediaVersion:'v2'}]}};
+ assert.equal(c.cachedMedia(c.cached.payload.products[0]).refs,undefined);
+ await c.syncMedia(c.cached,()=>true);assert.equal(reads,2);assert.equal(c.cachedMedia(c.cached.payload.products[0]).refs.length,1);
+ await assert.rejects(c.push({},2),/nemá oprávnění/);
+ console.log('PASS viewer downloads media, caches by version, refreshes and cannot push');
+})().catch(err=>{console.error(err);process.exitCode=1});
