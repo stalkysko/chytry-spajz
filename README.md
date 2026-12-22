@@ -65,3 +65,9 @@ Simulace využívají generované obaly a náhrady rozhraní kamery, prohlíže�
 ## V007 – automatická fotometrie
 
 Ve stanici otevři Nastavení → Fotometrie a rozpoznávání → Zapnout živý náhled. Náhled lze přepnout na původní snímek, ruční úpravy nebo zvolený automatický profil. Při slabém výsledku systém střídá sedm profilů jasu/kontrastu, včetně robustního roztažení dynamického rozsahu a lokálního kontrastu. Kompaktní přesvětlené oblasti se při porovnání etiket hodnotí jako chybějící informace; samotná maskovaná shoda nesmí automaticky zapisovat zásobu. Hardwarová kompenzace expozice se využívá pouze pokud ji konkrétní prohlížeč/kamera skutečně zpřístupní. Vše běží lokálně. Nezvyšuje se počet snímků ukládaných do cloudu. Test `node tests/photo7.cjs` prověřuje osvětlení, odlesky a záměnu podobného potisku na syntetických etiketách; nejde o měření na fyzickém iPhonu.
+
+## V008 – celý obal, bezpečný zápis a nádoby
+
+Stanice zpracovává celý snímek kamery, zachovává poměr stran fotografií, hledá objekt a porovnává charakteristické obrazové znaky. Původní výřez zůstává jako kompatibilní cesta pro starší reference. Obtížné nebo částečně zakryté obaly vyžadují potvrzení; známý EAN zůstává samostatný důkaz identity. Jedno stisknutí znamená nejvýše jeden zápis. Karta poslední změny přetrvá, zobrazuje stav před/po, rozdíl a stav synchronizace. Změny zásoby se zveřejní až po úspěšné lokální transakci.
+
+U průhledné nádoby nastav plnou kapacitu a vyfoť prázdný/plný stav. Volitelně přidej kalibraci 50 %. V kartě použij Změřit aktuální obsah, případně Použít naměřené množství a Uložit produkt. Na stanici Aktualizovat změří aktuální hladinu, nikoli jeden kus navíc. Stejné nádoby bez rozlišovací etikety je nutné potvrdit ručně. Optický odhad není váha. Staré kalibrace zůstávají kompatibilní; nové ukládají i obraz celého objektu, pokud byl v záběru.
