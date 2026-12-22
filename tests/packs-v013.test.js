@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),S=require('../store-v013.js'),P=require('../pack-level-v013.js');
+const state=S.blank(),p={id:'a',name:'Těstoviny',type:'pack',qty:1500,unit:'g',step:500,minimum:0,capacity:1000,refs:[],calibration:{}};state.products.push(p);
+assert.equal(S.untracked(p),1500);assert.equal(S.packs(p).length,0);
+const first=S.packChange(state,'a',{target:'legacy',capacity:500,previous:500,remaining:250,mode:'set',operationId:'one'});assert.equal(p.qty,1250);assert.equal(S.untracked(p),1000);assert.equal(S.packs(p)[0].remaining,250);
+assert.throws(()=>S.packChange(state,'a',{target:'legacy',capacity:500,previous:500,remaining:250,operationId:'one'}));assert.equal(p.qty,1250);
+const pack=p.packages[0];S.packChange(state,'a',{target:pack.id,capacity:500,previous:250,remaining:200,mode:'set',operationId:'two'});assert.equal(p.qty,1200);
+assert.throws(()=>S.packChange(state,'a',{target:pack.id,capacity:500,previous:250,remaining:200,mode:'set',operationId:'three'}));assert.equal(p.qty,1200);
+S.packChange(state,'a',{target:pack.id,capacity:500,previous:200,remaining:200,mode:'set',operationId:'repeat'});assert.equal(p.qty,1200);S.undo(state);assert.equal(p.qty,1200);
+S.packChange(state,'a',{target:'new',capacity:1000,remaining:1000,code:'variant',operationId:'new'});assert.equal(p.qty,2200);assert.equal(p.packages.length,2);
+const big=p.packages[1];S.packChange(state,'a',{target:big.id,capacity:1000,previous:1000,remaining:750,mode:'remove',operationId:'four'});assert.equal(p.qty,1950);assert.equal(p.packages[1].opened,true);
+S.undo(state);assert.equal(p.qty,2200);assert.equal(p.packages[1].remaining,1000);assert.equal(p.packages[1].opened,false);
+S.packChange(state,'a',{target:pack.id,capacity:500,previous:200,remaining:0,mode:'remove',operationId:'five'});assert.equal(p.qty,2000);assert.equal(p.packages.length,1);S.undo(state);assert.equal(p.qty,2200);assert.equal(p.packages.length,2);
+const remote=S.snapshot(state);assert(S.valid(remote));let local=S.blank();S.adopt(local,remote);assert.deepEqual(local.products[0].packages,p.packages);assert.equal(local.products[0].qty,2200);
+S.change(state,'a','set',100);assert.equal(p.packages.length,0);S.undo(state);assert.equal(p.qty,2200);assert.equal(p.packages.length,2);
+assert.equal(S.valid({ ...remote,products:[{...remote.products[0],qty:1}]}),false);
+const w=120,h=160,data=new Uint8ClampedArray(w*h*4);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=y<80?155:((x+y)%3===0?90:205);const i=(y*w+x)*4;data[i]=data[i+1]=data[i+2]=v;data[i+3]=255;}
+const frame={inputs:{wide:{w,h,data},box:{x:10,y:10,w:100,h:140,clipped:false}}};
+const m=P.estimate([frame]);assert(m&&Math.abs(m.fraction-.5)<.2,JSON.stringify(m));
+assert.equal(P.estimate([{inputs:{wide:{w,h,data},box:{x:10,y:10,w:100,h:140,clipped:true}}}]),null);
+assert(Math.abs(P.learned({packLevelSamples:[{capacity:500,code:'',raw:.5,confirmed:.4}]},.5,500,'')-.4)<.001);
+console.log('PASS multi-pack, legacy preservation, idempotency, stale package, add/remove/update, undo, cloud serialisation, optical texture boundary & correction');
