@@ -1,0 +1,46 @@
+.size-note,.mass-box,.stock-packs{display:block;border:1px solid #d5e0d1;background:#eff4ec;border-radius:14px;padding:12px;color:var(--green)}
+.size-note{grid-column:1/-1;font-size:14px;font-weight:600}
+.mass-head,.mass-values,.mass-bar{display:flex;align-items:center;gap:10px}
+.mass-head{justify-content:space-between;margin-bottom:8px}
+.mass-head select{width:auto;min-width:82px;padding:7px 12px;color:var(--green);font-weight:700}
+.mass-values label{min-width:0;flex:1}
+.mass-values input{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.mass-box .mass-bar{display:block;margin:10px 0 0}
+.mass-bar input[type=range]{padding:0;width:100%;margin:0;border:none;accent-color:var(--green2);height:34px;background:transparent;touch-action:pan-y}
+.mass-box output{display:block;color:var(--green);font-size:14px;font-weight:650}
+.mass-box output.warn{color:var(--red)}
+#reviewPackActions .pack-quick button[aria-pressed=true]{background:var(--green2);color:white}
+#packOpenLabel{display:flex;align-items:center;justify-content:space-between;font-size:14px;min-height:44px}
+#packOpenLabel input{margin:0;width:22px;height:22px}
+#reviewChoice{margin-bottom:10px;overflow-wrap:anywhere}
+#reviewChoice>summary{cursor:pointer;color:var(--green);font-weight:700;font-size:18px;min-height:38px;line-height:1.35}
+#reviewChoice label{margin-bottom:10px}
+#reviewChoice:not([open])>summary:after{content:"Změnit";font-size:13px;font-weight:600;color:var(--green2);margin-left:10px;text-decoration:underline}
+#reviewChoice.readonly>summary{list-style:none;pointer-events:none}
+#reviewChoice.readonly>summary:after{display:none}
+#reviewPack label{margin-bottom:7px}
+#reviewPackActions .pack-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:6px 0}
+#reviewPackActions .pack-quick button{padding:9px 0;font-size:14px}
+#reviewPackPercent:empty,#volumeEstimate:empty{display:none}
+#reviewDetail{font-weight:650;color:var(--green)}
+.stock-packs{margin-bottom:14px;font-size:15px}
+.stock-packs .actions{display:flex;gap:6px;margin-top:8px}
+.stock-packs button{flex:1;font-size:14px;padding:8px}
+#stockList .pack-stock summary{cursor:pointer;font-size:13px;overflow-wrap:normal}
+#stockList .info small{font-size:13px}
+#stockList .qty{font-size:15px}
+@media(max-width:520px){
+ #stockList .list-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+ #stockList .thumb{grid-column:1;grid-row:1/3;align-self:start;width:40px;height:40px}
+ #stockList .info{grid-column:2;grid-row:1/3}
+ #stockList .qty{grid-column:3;grid-row:1;justify-self:end}
+ #stockList [data-qty]{grid-column:3;grid-row:2}
+}
+#stockPackEdit label{margin:8px 0}
+#stockMassUnit{min-height:42px}
+#stepLabel,.barcode-field{grid-column:1/-1}
+.barcode-field textarea{width:100%;font:inherit;font-weight:400;border-radius:10px;border:1px solid var(--border);padding:8px;display:block}
+#reviewChoice.readonly{pointer-events:none}
+#reviewPackActions .pack-quick button[aria-pressed=true]:disabled{opacity:.68}
+
+#learnHint{padding:10px 12px;margin:0 0 12px}#learnHint summary{cursor:pointer;font-weight:650}#learnHint p{margin:8px 0 0}#searchLibrary{width:100%}
